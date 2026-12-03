@@ -178,7 +178,7 @@
       padding: 5px 9px;
     }
 
-    h1, h2, h3 {
+    h1, h2, h3, h4 {
       margin: 0;
       line-height: 1.06;
       letter-spacing: 0;
@@ -338,7 +338,7 @@
       background: var(--green);
     }
 
-    h3 {
+    h3, h4 {
       font-size: 17px;
       font-weight: 720;
       margin-bottom: 12px;
@@ -572,6 +572,8 @@
     }
 
     .framework {
+      margin-bottom: 32px;
+      scroll-margin-top: 100px;
       padding: 24px;
       border: 1px solid rgba(114, 215, 209, 0.24);
       border-radius: 8px;
@@ -582,7 +584,9 @@
       align-items: start;
     }
 
-    .framework h2 {
+    .framework .section-head h3, .companion-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 520;
       font-size: clamp(24px, 3vw, 32px);
     }
 
@@ -869,9 +873,8 @@
       <div class="navlinks">
         <a href="#story">Story</a>
         <a href="#flow">Flow</a>
-        <a href="#geometry">Framework</a>
-        <a href="#papers">Papers</a>
-        <a href="#future">Future Work</a>
+        <a href="#papers">Paper &amp; Code</a>
+        <a href="#future">Supplemental &amp; Future Work</a>
         <a href="https://github.com/jonland82/sorting-as-gradient-flow">Code</a>
       </div>
     </nav>
@@ -889,10 +892,8 @@
           A continuous-time model of sorting as motion through space. A quadratic potential on the permutohedron generates an ambient gradient flow that contracts toward the sorted vertex, set against adjacent-swap paths and comparison half-spaces as discrete geometric foils. Comparisons remove informational ambiguity, while the flow removes metric distance; the exact maximal fixed-threshold relaxation time and the permutohedron's dimension together give an intrinsic geometric \(\Theta(n\log n)\) scale.
         </p>
         <div class="actions" aria-label="Project links">
-          <a class="button primary" href="sorting_as_gradient_flow.pdf">Read PDF</a>
-          <a class="button" href="geometry_note/geometry_note.pdf">Geometry Note</a>
+          <a class="button primary" href="sorting_as_gradient_flow.pdf">Read Main Paper</a>
           <a class="button" href="sorting-as-gradient-flow_paper-figures.py">Figure Script</a>
-          <a class="button" href="flattening_entropy.pdf">Future Work: Flattening Entropy</a>
           <a class="button" href="https://github.com/jonland82/sorting-as-gradient-flow">Code Repository</a>
         </div>
       </div>
@@ -975,51 +976,20 @@
       </div>
     </section>
 
-    <section id="geometry" aria-labelledby="geometry-title">
-      <div class="framework">
-        <div class="section-head">
-          <h2 id="geometry-title">Extracting Geometry from Computation</h2>
-          <p class="lead">The geometry note connects sorting to the broader framework: start with legal operations, construct coordinates or constraints, prove a certificate of progress, and count the work needed to realize it.</p>
-        </div>
-        <div class="story-grid">
-          <article class="story-card">
-            <span class="step">1</span>
-            <h3>Certify progress</h3>
-            <p>If a nonnegative potential vanishes exactly at the goals and each move decreases it by at most that move's cost, the initial potential is a lower bound on total work. A legal traversal attaining that decrease at every step achieves the bound.</p>
-          </article>
-          <article class="story-card">
-            <span class="step">2</span>
-            <h3>Recover sorting distance</h3>
-            <p>For partial cubes, the move graph determines a minimum binary embedding. In adjacent-swap sorting, its coordinates record pair order: Hamming distance counts disagreements, and distance to the sorted target is exactly the inversion count. Any inversion-removing adjacent swap is an optimal next move.</p>
-          </article>
-          <article class="story-card">
-            <span class="step">3</span>
-            <h3>Count frontier events</h3>
-            <p>Dijkstra extends the framework beyond binary geometry. Shortest-path inequalities define a polyhedron; a hybrid ODE advances a distance frontier and resets arrival times at relaxations. Exact event simulation with a binary heap gives \(O((n+m)\log n)\) work.</p>
-          </article>
-        </div>
-        <p class="framework-note">This supplies the operational bridge to the gradient-flow and flattening-entropy viewpoints: a useful geometry must bound what an allowed operation accomplishes. The note separates continuous flow time from runtime and accounts for representation and traversal costs; automatic extraction is established for partial cubes.</p>
-        <div class="actions" aria-label="Geometry note resources">
-          <a class="button primary" href="geometry_note/geometry_note.pdf">Read Geometry Note</a>
-          <a class="button" href="geometry_note/operation_geometry.tex">LaTeX Source</a>
-        </div>
-      </div>
-    </section>
-
     <section id="papers" aria-labelledby="papers-title">
       <div class="section-head">
-        <h2 id="papers-title">Project Materials</h2>
+        <h2 id="papers-title">Main Paper &amp; Supporting Code</h2>
         <p class="lead">
-          The sorting manuscript develops the continuous relaxation, the geometry note ties progress to legal operations, and the flattening-entropy companion explores preprocessing. Supporting code supplies figures and reproducible checks for the sorting paper.
+          Sorting as Gradient Flow on the Permutohedron is the main paper of this repository. Read the manuscript, reproduce its figures, and check its mathematical claims with the supporting verification suite.
         </p>
       </div>
       <div class="papers">
         <article class="paper-card">
           <div class="paper-copy">
-            <h3>Sorting Manuscript</h3>
+            <h3>Sorting as Gradient Flow on the Permutohedron</h3>
             <p>The paper develops the decision-tree lower bound, defines rank words on \(\mathcal P_n\), contrasts local adjacent-swap walks with global comparison half-space pruning, proves that the same potential descends along inversion-removing swaps, derives the straight-line ambient contraction law for \(V(x)\), determines the exact maximal fixed-threshold relaxation time, and factors it with dimension to obtain the intrinsic geometric \(\Theta(n\log n)\) scale.</p>
             <div class="actions">
-              <a class="button primary" href="sorting_as_gradient_flow.pdf">Open Manuscript</a>
+              <a class="button primary" href="sorting_as_gradient_flow.pdf">Read Main Paper</a>
             </div>
           </div>
           <a class="paper-graphic sorting-graphic" href="sorting_as_gradient_flow.pdf" aria-label="Open sorting manuscript PDF">
@@ -1102,14 +1072,47 @@
 
     <section id="future" aria-labelledby="future-title">
       <div class="section-head">
-        <h2 id="future-title">Future Work: Flattening Entropy</h2>
+        <h2 id="future-title">Supplemental &amp; Future Work</h2>
+        <p class="lead">Two companion works explore directions beyond the main sorting paper: a supplemental note on operation-based geometry and an in-progress manuscript on flattening entropy.</p>
+      </div>
+      <div id="geometry" class="framework" role="region" aria-labelledby="geometry-title">
+        <div class="section-head">
+          <h3 id="geometry-title">Supplemental Note: Extracting Geometry from Computation</h3>
+          <p class="lead">This supplemental note explores a broader framework growing out of the sorting paper: start with legal operations, construct coordinates or constraints, prove a certificate of progress, and count the work needed to realize it.</p>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="step">1</span>
+            <h4>Certify progress</h4>
+            <p>If a nonnegative potential vanishes exactly at the goals and each move decreases it by at most that move's cost, the initial potential is a lower bound on total work. A legal traversal attaining that decrease at every step achieves the bound.</p>
+          </article>
+          <article class="story-card">
+            <span class="step">2</span>
+            <h4>Recover sorting distance</h4>
+            <p>For partial cubes, the move graph determines a minimum binary embedding. In adjacent-swap sorting, its coordinates record pair order: Hamming distance counts disagreements, and distance to the sorted target is exactly the inversion count. Any inversion-removing adjacent swap is an optimal next move.</p>
+          </article>
+          <article class="story-card">
+            <span class="step">3</span>
+            <h4>Count frontier events</h4>
+            <p>Dijkstra extends the framework beyond binary geometry. Shortest-path inequalities define a polyhedron; a hybrid ODE advances a distance frontier and resets arrival times at relaxations. Exact event simulation with a binary heap gives \(O((n+m)\log n)\) work.</p>
+          </article>
+        </div>
+        <p class="framework-note">This supplies the operational bridge to the gradient-flow and flattening-entropy viewpoints: a useful geometry must bound what an allowed operation accomplishes. The note separates continuous flow time from runtime and accounts for representation and traversal costs; automatic extraction is established for partial cubes.</p>
+        <div class="actions" aria-label="Geometry note resources">
+          <a class="button" href="geometry_note/geometry_note.pdf">Read Geometry Note</a>
+          <a class="button" href="geometry_note/operation_geometry.tex">LaTeX Source</a>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="companion-title">Future Work: Flattening Entropy</h3>
         <p class="lead">
           The companion manuscript broadens the sorting insight into a geometric language for computation. Algorithms become paths, primitive operations define admissible geometry, and preprocessing is measured by how much entropy, or curvature-like obstruction, it removes before local work remains.
         </p>
       </div>
       <div class="future">
         <article class="future-card">
-          <h3>From Sorting Geometry to Geometry of Computation</h3>
+          <h4>From Sorting Geometry to Geometry of Computation</h4>
           <p>Counting sort becomes a literal flat chart in histogram coordinates. Comparison sorting carries the full flattening entropy. Ordered bucketization sits between them by removing a multinomial block of entropy and leaving only the within-bucket residual comparison problem.</p>
           <div class="formula-list" aria-label="Flattening entropy formulas">
             <div>$$F_{\mathrm{cmp}}(n)=\log(n!)+O(1)$$</div>

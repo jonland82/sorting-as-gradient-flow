@@ -40,18 +40,11 @@ Code repository: <https://github.com/jonland82/sorting-as-gradient-flow>
 
 The GitHub Pages entry point is [`index.html`](index.html). It gives an intuitive project-page version of the paper: the decision-tree lower bound supplies the information scale, the permutohedron supplies the geometry, and the paper's ambient gradient-flow formulation supplies the continuous relaxation that makes contraction visible.
 
-The [geometry note](geometry_note/geometry_note.pdf) connects these viewpoints to a broader framework: extract geometry from legal operations, certify progress, and translate that progress into computational work.
+## Main Paper
 
-## Manuscripts
+[**Sorting as Gradient Flow on the Permutohedron**](sorting_as_gradient_flow.pdf) is the main paper of this repository. The mathematical overview, figure-generation script, and proof verification suite below accompany this manuscript.
 
-- [`sorting_as_gradient_flow.pdf`](sorting_as_gradient_flow.pdf)
-  LaTeX manuscript for the project.
-
-- [`flattening_entropy.pdf`](flattening_entropy.pdf)
-  In-progress companion manuscript. It extends the sorting geometry story toward algorithms as geodesics and preprocessing as partial curvature or entropy removal.
-
-- [`geometry_note/geometry_note.pdf`](geometry_note/geometry_note.pdf)
-  **Extracting geometry from computation: distance, disorder, and algorithmic bounds** (December 1, 2026). A framework connecting legal operations, geometric progress certificates, and runtime bounds, with adjacent-swap sorting and Dijkstra as examples. [LaTeX source](geometry_note/operation_geometry.tex).
+The geometry note and flattening-entropy manuscript are supplemental and future work, collected [below](#supplemental-and-future-work).
 
 ## Supporting Code
 
@@ -169,7 +162,26 @@ $$
 
 Thus the projected flow agrees with the ambient flow whenever the target remains feasible. Comparison half-spaces should be read as describing information reduction, while the Euclidean flow separately measures metric contraction. If a metric constraint excludes $v_s$, constrained descent instead approaches the point in that region nearest to $v_s$.
 
-## Geometry Note: From Operations to Algorithmic Bounds
+## Proof Verification Suite
+
+The supporting [`proof_verification_suite/`](proof_verification_suite/) provides reproducible checks for the paper's principal mathematical claims. Install its small scientific-Python dependency set and run every check from the repository root:
+
+```powershell
+python -m pip install -r proof_verification_suite/requirements.txt
+python proof_verification_suite/run_all.py
+```
+
+The suite checks the decision-tree bound, permutohedron affine geometry, fixed-coordinate comparison histories, adjacent-swap potential descent, the exact gradient-flow solution and contraction law, reverse-permutation distance and diameter, subset-sum constraints, braid hyperplanes, and target-feasible tangent-cone projection. See [`proof_verification_suite/README.md`](proof_verification_suite/README.md) for the claim-by-claim coverage table and commands for running individual scripts.
+
+Symbolic identities are checked exactly. Exhaustive permutation checks cover explicitly documented finite ranges, while numerical optimization checks use a fixed random seed and floating-point tolerances. Those numerical experiments are diagnostics rather than formal proofs in arbitrary dimension, and the suite preserves the manuscript's distinction between comparison information and metric flow.
+
+## Supplemental and Future Work
+
+These companion works develop broader directions inspired by the main sorting paper.
+
+### Supplemental Note: Extracting Geometry from Computation
+
+[**Extracting geometry from computation: distance, disorder, and algorithmic bounds**](geometry_note/geometry_note.pdf) (December 1, 2026) explores legal operations, geometric progress certificates, and runtime bounds. [LaTeX source](geometry_note/operation_geometry.tex).
 
 The [geometry note](geometry_note/geometry_note.pdf) makes the operational connection explicit. Start with states, goals, and legal transitions of cost $c(x,y)$. If a nonnegative potential $h$ vanishes exactly at the goals and satisfies
 
@@ -192,7 +204,9 @@ Dijkstra supplies a second geometry. For a directed graph with nonnegative arc l
 
 This ties the overall framework together: gradient flow describes metric contraction, comparisons remove information, and operation-based certificates explain when geometric progress yields a computational bound. Continuous time alone does not determine runtime. The note accounts for geometry construction and traversal costs, and its automatic extraction result is limited to partial cubes; a general discovery procedure remains an open direction.
 
-## Future Direction: Flattening Entropy
+### Future Work: Flattening Entropy
+
+[**Flattening Entropy**](flattening_entropy.pdf) is an in-progress companion manuscript on preprocessing and residual comparison work.
 
 The companion manuscript develops the broader idea that computational models induce geometries on state space. In that language, a lower bound is a geometric obstruction to flattening the problem inside the permitted model.
 
@@ -224,19 +238,6 @@ F_{\mathrm{res}}(x;\beta)
 $$
 
 Radix sorting appears as the iteration of this partial-flattening principle: each ordered pass removes another layer of residual entropy until the comparison problem has been trivialized.
-
-## Proof Verification Suite
-
-The supporting [`proof_verification_suite/`](proof_verification_suite/) provides reproducible checks for the paper's principal mathematical claims. Install its small scientific-Python dependency set and run every check from the repository root:
-
-```powershell
-python -m pip install -r proof_verification_suite/requirements.txt
-python proof_verification_suite/run_all.py
-```
-
-The suite checks the decision-tree bound, permutohedron affine geometry, fixed-coordinate comparison histories, adjacent-swap potential descent, the exact gradient-flow solution and contraction law, reverse-permutation distance and diameter, subset-sum constraints, braid hyperplanes, and target-feasible tangent-cone projection. See [`proof_verification_suite/README.md`](proof_verification_suite/README.md) for the claim-by-claim coverage table and commands for running individual scripts.
-
-Symbolic identities are checked exactly. Exhaustive permutation checks cover explicitly documented finite ranges, while numerical optimization checks use a fixed random seed and floating-point tolerances. Those numerical experiments are diagnostics rather than formal proofs in arbitrary dimension, and the suite preserves the manuscript's distinction between comparison information and metric flow.
 
 ## Repository Status
 
