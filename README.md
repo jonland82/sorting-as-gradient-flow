@@ -44,6 +44,8 @@ The GitHub Pages entry point is [`index.html`](index.html). It gives an intuitiv
 
 [**Sorting as Gradient Flow on the Permutohedron**](sorting_as_gradient_flow.pdf) is the main paper of this repository. The mathematical overview, figure-generation script, and proof verification suite below accompany this manuscript.
 
+Read on arXiv: [arXiv:2504.16706](https://arxiv.org/abs/2504.16706).
+
 The geometry note and flattening-entropy manuscript are supplemental and future work, collected [below](#supplemental-and-future-work).
 
 ## Supporting Code
