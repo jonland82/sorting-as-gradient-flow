@@ -40,6 +40,8 @@ Code repository: <https://github.com/jonland82/sorting-as-gradient-flow>
 
 The GitHub Pages entry point is [`index.html`](index.html). It gives an intuitive project-page version of the paper: the decision-tree lower bound supplies the information scale, the permutohedron supplies the geometry, and the paper's ambient gradient-flow formulation supplies the continuous relaxation that makes contraction visible.
 
+The [geometry note](geometry_note/geometry_note.pdf) connects these viewpoints to a broader framework: extract geometry from legal operations, certify progress, and translate that progress into computational work.
+
 ## Manuscripts
 
 - [`sorting_as_gradient_flow.pdf`](sorting_as_gradient_flow.pdf)
@@ -47,6 +49,9 @@ The GitHub Pages entry point is [`index.html`](index.html). It gives an intuitiv
 
 - [`flattening_entropy.pdf`](flattening_entropy.pdf)
   In-progress companion manuscript. It extends the sorting geometry story toward algorithms as geodesics and preprocessing as partial curvature or entropy removal.
+
+- [`geometry_note/geometry_note.pdf`](geometry_note/geometry_note.pdf)
+  **Extracting geometry from computation: distance, disorder, and algorithmic bounds** (December 1, 2026). A framework connecting legal operations, geometric progress certificates, and runtime bounds, with adjacent-swap sorting and Dijkstra as examples. [LaTeX source](geometry_note/operation_geometry.tex).
 
 ## Supporting Code
 
@@ -163,6 +168,29 @@ v_s-x\in T_K(x),
 $$
 
 Thus the projected flow agrees with the ambient flow whenever the target remains feasible. Comparison half-spaces should be read as describing information reduction, while the Euclidean flow separately measures metric contraction. If a metric constraint excludes $v_s$, constrained descent instead approaches the point in that region nearest to $v_s$.
+
+## Geometry Note: From Operations to Algorithmic Bounds
+
+The [geometry note](geometry_note/geometry_note.pdf) makes the operational connection explicit. Start with states, goals, and legal transitions of cost $c(x,y)$. If a nonnegative potential $h$ vanishes exactly at the goals and satisfies
+
+$$
+h(x)-h(y)\leq c(x,y),
+$$
+
+then telescoping along any terminating computation gives a total cost of at least $h(x)$. If every non-goal state admits a move attaining equality and move costs have a fixed positive lower bound, repeatedly choosing such moves reaches a goal at cost exactly $h(x)$. Finding the moves and evaluating the potential also require accounting.
+
+For finite connected reversible unit-cost systems, the note gives an exact reconstruction procedure within the class of **partial cubes**: graphs admitting a binary embedding that preserves every graph distance. Edge-distance comparisons recover the unique nonconstant coordinate partitions, up to reordering and complementation, using the minimum number of binary coordinates. Adjacent-swap sorting gives a concrete example: each coordinate records the relative order of an item pair, and
+
+$$
+d_G(\pi,\sigma)
+=\sum_{a<b}|f_{ab}(\pi)-f_{ab}(\sigma)|.
+$$
+
+For the increasing target, this is the inversion count. Every inversion-removing adjacent swap decreases it by exactly one, so any sequence of such moves is optimal in the adjacent-swap model. The minimum binary dimension is $\binom n2$; the usual permutohedron has affine dimension $n-1$. These dimensions describe different representations, and the exact worst-case $\Theta(n^2)$ adjacent-swap bound concerns a different operation model from comparison sorting.
+
+Dijkstra supplies a second geometry. For a directed graph with nonnegative arc lengths, the input inequalities $p_s=0$ and $p_v-p_u\leq w_{uv}$ define a polyhedron whose coordinatewise greatest point is the shortest-path distance vector on reachable vertices. A hybrid ODE advances the distance frontier between arrival events and resets residual arrival times during relaxation. Exact event simulation reproduces Dijkstra: $n$ settlements and $m$ arc scans, implemented with an indexed binary heap, give $O((n+m)\log n)$ work.
+
+This ties the overall framework together: gradient flow describes metric contraction, comparisons remove information, and operation-based certificates explain when geometric progress yields a computational bound. Continuous time alone does not determine runtime. The note accounts for geometry construction and traversal costs, and its automatic extraction result is limited to partial cubes; a general discovery procedure remains an open direction.
 
 ## Future Direction: Flattening Entropy
 

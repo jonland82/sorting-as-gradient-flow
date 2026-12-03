@@ -33,7 +33,7 @@
       --rose: #d88e8e;
       --ink: #05070a;
       --max: 1040px;
-      --gutter: clamp(44px, 8vw, 112px);
+      --gutter: clamp(32px, 6vw, 88px);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
@@ -43,6 +43,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 80px;
       background: var(--bg);
     }
 
@@ -61,6 +62,21 @@
     a {
       color: inherit;
       text-decoration: none;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+    }
+
+    :where(.section-head, .equation-band, .papers, .paper-card, .future, .story-grid) > * {
+      min-width: 0;
+    }
+
+    mjx-container[jax="SVG"] {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
 
     .topbar {
@@ -141,7 +157,7 @@
     .hero-inner {
       width: min(100% - var(--gutter), var(--max));
       margin: 0 auto;
-      padding: 104px 0 58px;
+      padding: 96px 0 40px;
     }
 
     .kicker {
@@ -178,7 +194,7 @@
 
     .subtitle {
       max-width: 720px;
-      margin: 22px 0 0;
+      margin: 18px 0 0;
       color: #c7d0ca;
       font-size: clamp(14px, 1.45vw, 17px);
       line-height: 1.6;
@@ -188,7 +204,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 28px;
+      margin-top: 20px;
     }
 
     .button {
@@ -222,7 +238,7 @@
     section {
       width: min(100% - var(--gutter), var(--max));
       margin: 0 auto;
-      padding: 48px 0;
+      padding: 36px 0;
     }
 
     .hero {
@@ -234,9 +250,9 @@
     .section-head {
       display: grid;
       grid-template-columns: minmax(0, 0.72fr) minmax(260px, 0.48fr);
-      gap: 34px;
-      align-items: end;
-      margin-bottom: 24px;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 20px;
     }
 
     h2 {
@@ -297,8 +313,7 @@
     }
 
     .story-card {
-      padding: 22px;
-      min-height: 220px;
+      padding: 20px;
     }
 
     .step {
@@ -308,7 +323,7 @@
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
       font-size: 12px;
       font-weight: 800;
       color: var(--ink);
@@ -456,14 +471,14 @@
 
     .papers {
       display: grid;
-      grid-template-columns: minmax(0, 0.64fr) minmax(0, 0.36fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       gap: 16px;
       align-items: stretch;
     }
 
     .paper-card {
       display: grid;
-      grid-template-columns: minmax(0, 0.52fr) minmax(240px, 0.48fr);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       overflow: hidden;
       min-height: 380px;
     }
@@ -522,11 +537,11 @@
       gap: 12px;
       color: rgba(232, 238, 232, 0.72);
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      font-size: 17px;
+      font-size: 12px;
     }
 
     .graphic-chip {
-      padding: 9px 13px;
+      padding: 7px 10px;
       border: 1px solid rgba(232, 238, 232, 0.13);
       border-radius: 999px;
       background: rgba(5, 7, 10, 0.38);
@@ -552,6 +567,31 @@
 
     .mini-card p {
       margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .framework {
+      padding: 24px;
+      border: 1px solid rgba(114, 215, 209, 0.24);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(114, 215, 209, 0.07), transparent 65%), var(--panel);
+    }
+
+    .framework .section-head {
+      align-items: start;
+    }
+
+    .framework h2 {
+      font-size: clamp(24px, 3vw, 32px);
+    }
+
+    .framework .story-card {
+      box-shadow: none;
+    }
+
+    .framework-note {
+      margin: 18px 0 0;
       color: var(--muted);
       font-size: 13px;
     }
@@ -678,10 +718,24 @@
     @media (max-width: 880px) {
       .nav {
         min-height: 54px;
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 10px 0 6px;
       }
 
       .navlinks {
-        display: none;
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 2px;
+      }
+
+      .navlinks a {
+        padding: 9px 10px;
+      }
+
+      html {
+        scroll-padding-top: 100px;
       }
 
       .hero {
@@ -689,12 +743,12 @@
       }
 
       .hero-inner {
-        padding-top: 86px;
-        padding-bottom: 54px;
+        padding-top: 116px;
+        padding-bottom: 32px;
       }
 
       section {
-        padding: 42px 0;
+        padding: 28px 0;
       }
 
       .section-head, .equation-band, .papers, .paper-card, .future {
@@ -728,59 +782,79 @@
       }
 
       .hero-inner, section, .nav, .footer-inner {
-        width: min(100% - 24px, var(--max));
+        width: min(100% - 32px, var(--max));
       }
 
       .metric-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .equation-band, .future-card, .paper-copy, .story-card {
-        padding: 18px;
+      .hero {
+        width: 100%;
+      }
+
+      .metric {
+        min-height: 0;
+        padding: 14px 12px;
+      }
+
+      .metric strong {
+        font-size: 18px;
+      }
+
+      .metric span {
+        margin-top: 8px;
+      }
+
+      .metric:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .metric:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      .equation-band, .future-card, .paper-copy, .story-card, .framework {
+        padding: 16px;
+      }
+
+      .section-head {
+        gap: 14px;
+      }
+
+      .story-grid {
+        gap: 10px;
+      }
+
+      .step {
+        margin-bottom: 12px;
+      }
+
+      .equation, .formula-list {
+        font-size: 13px;
+      }
+
+      .formula-list div {
+        justify-content: flex-start;
+        min-height: 54px;
       }
 
       .actions {
-        align-items: stretch;
+        gap: 8px;
+        margin-top: 16px;
       }
 
       .button {
         justify-content: center;
-        width: 100%;
+        min-height: 44px;
+        max-width: 100%;
+        padding: 9px 12px;
+        font-size: 12px;
       }
 
-      /* The detailed diagrams rely on fixed SVG coordinates and MathJax labels.
-         On narrow phones, use compact color fields instead of squeezing those
-         layers until they collide. The linked cards remain fully clickable. */
-      .flow-visual {
-        min-height: 170px;
-        background:
-          radial-gradient(circle at 78% 24%, rgba(154, 223, 143, 0.42), transparent 34%),
-          radial-gradient(circle at 20% 78%, rgba(216, 142, 142, 0.28), transparent 38%),
-          linear-gradient(135deg, #111820 0%, rgba(114, 215, 209, 0.34) 52%, rgba(154, 223, 143, 0.18) 100%);
-      }
-
-      .flow-visual > * {
+      /* Keep the reading path compact; the PDF links also appear in the copy. */
+      .flow-visual, .paper-graphic {
         display: none;
-      }
-
-      .paper-graphic {
-        min-height: 190px;
-        aspect-ratio: 16 / 9;
-        background:
-          radial-gradient(circle at 24% 26%, rgba(114, 215, 209, 0.46), transparent 38%),
-          radial-gradient(circle at 80% 76%, rgba(154, 223, 143, 0.34), transparent 40%),
-          linear-gradient(135deg, rgba(216, 142, 142, 0.18), rgba(9, 14, 18, 0.96) 48%, rgba(232, 196, 111, 0.16));
-      }
-
-      .paper-graphic svg,
-      .paper-graphic .graphic-caption {
-        display: none;
-      }
-
-      .sorting-graphic,
-      .entropy-graphic {
-        min-height: 190px;
-        padding: 0;
       }
     }
   </style>
@@ -795,6 +869,7 @@
       <div class="navlinks">
         <a href="#story">Story</a>
         <a href="#flow">Flow</a>
+        <a href="#geometry">Framework</a>
         <a href="#papers">Papers</a>
         <a href="#future">Future Work</a>
         <a href="https://github.com/jonland82/sorting-as-gradient-flow">Code</a>
@@ -815,6 +890,7 @@
         </p>
         <div class="actions" aria-label="Project links">
           <a class="button primary" href="sorting_as_gradient_flow.pdf">Read PDF</a>
+          <a class="button" href="geometry_note/geometry_note.pdf">Geometry Note</a>
           <a class="button" href="sorting-as-gradient-flow_paper-figures.py">Figure Script</a>
           <a class="button" href="flattening_entropy.pdf">Future Work: Flattening Entropy</a>
           <a class="button" href="https://github.com/jonland82/sorting-as-gradient-flow">Code Repository</a>
@@ -899,11 +975,42 @@
       </div>
     </section>
 
+    <section id="geometry" aria-labelledby="geometry-title">
+      <div class="framework">
+        <div class="section-head">
+          <h2 id="geometry-title">Extracting Geometry from Computation</h2>
+          <p class="lead">The geometry note connects sorting to the broader framework: start with legal operations, construct coordinates or constraints, prove a certificate of progress, and count the work needed to realize it.</p>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="step">1</span>
+            <h3>Certify progress</h3>
+            <p>If a nonnegative potential vanishes exactly at the goals and each move decreases it by at most that move's cost, the initial potential is a lower bound on total work. A legal traversal attaining that decrease at every step achieves the bound.</p>
+          </article>
+          <article class="story-card">
+            <span class="step">2</span>
+            <h3>Recover sorting distance</h3>
+            <p>For partial cubes, the move graph determines a minimum binary embedding. In adjacent-swap sorting, its coordinates record pair order: Hamming distance counts disagreements, and distance to the sorted target is exactly the inversion count. Any inversion-removing adjacent swap is an optimal next move.</p>
+          </article>
+          <article class="story-card">
+            <span class="step">3</span>
+            <h3>Count frontier events</h3>
+            <p>Dijkstra extends the framework beyond binary geometry. Shortest-path inequalities define a polyhedron; a hybrid ODE advances a distance frontier and resets arrival times at relaxations. Exact event simulation with a binary heap gives \(O((n+m)\log n)\) work.</p>
+          </article>
+        </div>
+        <p class="framework-note">This supplies the operational bridge to the gradient-flow and flattening-entropy viewpoints: a useful geometry must bound what an allowed operation accomplishes. The note separates continuous flow time from runtime and accounts for representation and traversal costs; automatic extraction is established for partial cubes.</p>
+        <div class="actions" aria-label="Geometry note resources">
+          <a class="button primary" href="geometry_note/geometry_note.pdf">Read Geometry Note</a>
+          <a class="button" href="geometry_note/operation_geometry.tex">LaTeX Source</a>
+        </div>
+      </div>
+    </section>
+
     <section id="papers" aria-labelledby="papers-title">
       <div class="section-head">
         <h2 id="papers-title">Project Materials</h2>
         <p class="lead">
-          This project develops a geometric view of sorting on the permutohedron. Adjacent swaps trace local edge paths, arbitrary comparisons refine the feasible rank maps through half-space constraints, and a quadratic gradient flow contracts continuously toward the sorted vertex. Together, these viewpoints separate informational progress from metric contraction while placing both on the classical \(\Theta(n\log n)\) scale.
+          The sorting manuscript develops the continuous relaxation, the geometry note ties progress to legal operations, and the flattening-entropy companion explores preprocessing. Supporting code supplies figures and reproducible checks for the sorting paper.
         </p>
       </div>
       <div class="papers">

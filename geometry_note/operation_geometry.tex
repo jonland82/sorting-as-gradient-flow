@@ -1,0 +1,252 @@
+% APS Physical Review format, using REVTeX 4.2.
+\documentclass[aps,pre,reprint,amsmath,amssymb]{revtex4-2}
+\pdfmapfile{+cm.map}
+\pdfmapfile{+cmextra.map}
+\pdfmapfile{+symbols.map}
+\pdfmapfile{+latxfont.map}
+\newcommand{\dist}{d_G}
+\newcommand{\bits}{\{0,1\}}
+\begin{document}
+\title{Extracting geometry from computation: distance, disorder, and algorithmic bounds}
+\author{J. R. Landers}
+\noaffiliation
+\date{December 1, 2026}
+\begin{abstract}
+Can a computational problem be turned into a geometric traversal problem whose distances explain its complexity? We develop a framework that starts with legal operations, constructs a space of states or constraints, and proves how geometric progress translates into computational work. A general potential theorem gives lower bounds and conditions for attaining them. For reversible unit-cost systems, we also give an explicit procedure that recovers a minimum-dimensional binary geometry whenever an exact one exists. Adjacent-swap sorting illustrates this reconstruction. Dijkstra's algorithm provides a different application: shortest-path inequalities define a polyhedron, and a hybrid ODE describes an expanding frontier with discrete arrival events. We prove that exact event simulation reproduces Dijkstra, then count these events to obtain the binary-heap bound $O((n+m)\log n)$. The central requirement is an explicit connection between geometry and the allowed operations; a continuous distance or flow alone does not determine runtime.
+\end{abstract}
+\maketitle
+
+\section{The goal and the contributions}
+Given a problem such as sorting or shortest paths, how can we extract a geometry that supports a complexity proof or suggests a better traversal? The geometry must identify progress, bound what one operation accomplishes, and explain how a traversal reaches the answer.
+
+The sorting construction in Ref.~\cite{landers} supplies a starting point. Here we seek analogous objects for other problems: operation graphs, polytopes, or distance inequalities. Their common purpose is a \emph{certificate of progress} tied to legal computation.
+
+This note makes three contributions. First, we formulate a general extraction framework and prove a potential theorem relating geometric progress to operation cost. Second, we give a complete extraction algorithm for one exact class, the classical partial cubes, proving minimum binary dimension and optimal traversal. Third, we construct a hybrid ODE for Dijkstra's expanding frontier, prove that its event simulation reproduces the algorithm, and derive runtime from its vertex and edge events.
+
+The underlying partial-cube and shortest-path results are established theory \cite{eppstein,shun}. We organize them into a common constructive argument: a general certificate, an exact extraction procedure, and applications to sorting and Dijkstra.
+
+\section{A framework for geometric certificates}
+For a fixed input, specify a state set $S$, a goal set $F\subseteq S$, and directed legal transitions $x\to y$ of positive computational cost $c(x,y)$. A state must include any information needed to determine future legal actions. For example, a shortest-path algorithm's state includes its tentative labels and settled vertices, rather than merely a location in the input graph.
+
+The extraction procedure has four tasks: (i) specify these states and operations; (ii) construct coordinates or constraints from them; (iii) find a potential whose change is controlled by operation cost; and (iv) prove a traversal rule and account for implementing it. Automatic extraction requires a specified representation family; Sec.~III gives one such algorithm.
+
+\textbf{Proposition 1 (progress certificate).} Suppose $h:S\to[0,\infty)$ vanishes exactly on $F$. If every legal transition satisfies
+\begin{equation}
+ h(x)-h(y)\leq c(x,y), \label{eq:lowerlocal}
+\end{equation}
+then every terminating computation from $x$ costs at least $h(x)$. If, in addition, every non-goal state admits a transition with $h(x)-h(y)=c(x,y)$, and transition costs are at least a fixed $\eta>0$, repeatedly choosing such a transition reaches a goal at cost exactly $h(x)$.
+
+\textit{Proof.} For a computation $x=x_0,\ldots,x_L\in F$, telescoping gives
+\begin{equation}
+ h(x)=\sum_{i=1}^L[h(x_{i-1})-h(x_i)]
+ \leq\sum_{i=1}^L c(x_{i-1},x_i). \label{eq:lower}
+\end{equation}
+Along equality transitions, $h$ decreases by at least $\eta$. Nonnegativity permits at most $\lfloor h(x)/\eta\rfloor$ such transitions. Since another is available at every non-goal state, the traversal must terminate in $F$. Telescoping now gives equality in cost. \hfill$\square$
+
+The theorem explains what makes a distance useful. A lower bound needs a per-operation inequality; an optimal algorithm also needs a legal move attaining it. Finding that move and evaluating the potential have costs of their own. Merely defining $h$ as the unknown optimal cost would prove an identity without providing a method for computing it.
+
+\subsection{Including continuous dynamics}
+A geometric construction may evolve continuously between discrete operations. Write $z(\tau)$ for its continuous state, $\dot z=F_\sigma(z)$ for the ODE in mode $\sigma$, and $z_i^-=z(\tau_i^-)$, $z_i^+=z(\tau_i^+)$ for the states immediately before and after event $i$. An event changes the mode or applies a reset $z_i^+=R_i(z_i^-)$. This is a hybrid dynamical system.
+
+For a differentiable potential $H$ on each continuous segment, the chain rule and telescoping give
+\begin{equation}
+\begin{aligned}
+ H(z(0))-H(z(T))
+ &=\int_0^T-\nabla H(z)\cdot F_\sigma(z)\,d\tau\\
+ &\quad+\sum_{0<\tau_i\leq T}[H(z_i^-)-H(z_i^+)].
+\end{aligned}\label{eq:hybridledger}
+\end{equation}
+This identity separates progress along the flow from progress at events. A complexity proof must then specify how computation realizes these contributions. The dynamics can expose the necessary events without requiring a numerical integration step for every increment of $\tau$. Dijkstra below gives an exact example.
+
+\section{Exact extraction of binary geometry}
+Let $G=(S,E)$ be a finite, connected, undirected simple graph. Its $N=|S|$ vertices are admissible states; its $M=|E|$ edges are reversible moves of unit cost. Write $\dist(x,y)$ for the minimum number of moves from $x$ to $y$. We seek functions $f_j:S\to\bits$, $1\leq j\leq k$, satisfying
+\begin{equation}
+ \dist(x,y)=\sum_{j=1}^k |f_j(x)-f_j(y)|
+ \quad\text{for every }x,y\in S. \label{eq:metric}
+\end{equation}
+The label $\phi(x)=(f_1(x),\ldots,f_k(x))$ places $x$ in the binary cube $\bits^k$. The right side is its \emph{Hamming distance} from $\phi(y)$: the number of coordinates in which the labels differ. Equation~(\ref{eq:metric}) is an isometric embedding because it preserves all distances.
+
+Locally, each move must flip one bit. Globally, each pair of states must admit a path flipping each disagreeing bit exactly once. The local condition alone is insufficient, and some cube labels may be absent.
+
+\paragraph{Recovering coordinates from moves.}
+
+Suppose an embedding satisfying Eq.~(\ref{eq:metric}) exists, but its coordinates are unknown. Choose an edge $uv$. Its endpoints differ in exactly one coordinate $j$. For any state $x$, all other coordinates cancel when we subtract its distances to $u$ and $v$:
+\begin{align}
+ \dist(x,v)-\dist(x,u)
+ &=|f_j(x)-f_j(v)|-|f_j(x)-f_j(u)|\nonumber\\
+ &=\begin{cases}
+ 1,&f_j(x)=f_j(u),\\
+ -1,&f_j(x)=f_j(v).
+ \end{cases} \label{eq:diff}
+\end{align}
+Consequently, a distance comparison recovers the unknown bit. It partitions the states into
+\begin{equation}
+ \begin{aligned}
+ W_{uv}&=\{x:\dist(x,u)<\dist(x,v)\},\\
+ W_{vu}&=\{x:\dist(x,v)<\dist(x,u)\}.
+ \end{aligned} \label{eq:sides}
+\end{equation}
+These sets give the two values of one feature. Different edges may reveal the same partition; reversing $u,v$ exchanges its sides.
+
+\paragraph{The reconstruction procedure.}
+The preceding observation gives an algorithm using only the graph. Choose a reference state $r$ to orient the recovered features consistently.
+\begin{enumerate}
+\item Compute all distances $\dist(x,y)$ by breadth-first search from each vertex.
+\item For every edge $uv$, form the sets in Eq.~(\ref{eq:sides}). If some state is equally distant from $u$ and $v$, reject and return that state and edge. Otherwise retain the side that excludes $r$.
+\item Remove duplicate retained sets. Call the distinct sets $C_1,\ldots,C_k$, and define $f_j(x)=1$ if $x\in C_j$, and $0$ otherwise.
+\item Check Eq.~(\ref{eq:metric}) for every pair. Accept and return $\phi$ if all checks pass; otherwise return a pair for which equality fails.
+\end{enumerate}
+The final check is essential. In $K_{2,3}$ no distance comparison ties, but the six distinct edge partitions all separate the two vertices in its smaller part. Their labels differ in six bits although their graph distance is two; verification rejects.
+
+\paragraph{Why the procedure is exact and minimal.}
+\textbf{Theorem 2 (reconstruction).} The procedure accepts exactly the finite connected partial cubes. On acceptance, it returns an embedding with the minimum number of binary coordinates. Every exact embedding has these same nonconstant coordinates, up to permutation and complementation.
+
+\textit{Proof.} If the procedure accepts, its final check establishes Eq.~(\ref{eq:metric}), which is the defining property of a partial cube.
+
+Conversely, suppose an exact embedding $\psi$ exists. Equation~(\ref{eq:diff}) shows that each edge recovers the partition of one coordinate of $\psi$, so the equal-distance rejection never occurs. Every nonconstant coordinate is recovered: choose two states on which it differs and follow a path between them. Some edge on that path changes the coordinate, and that edge reveals its partition.
+
+Two coordinates cannot define the same nonconstant partition. A path crossing that partition contains an edge on which both coordinates change. Its endpoints would have Hamming distance at least two, contradicting their graph distance of one. Thus the distinct recovered partitions correspond one-to-one to the nonconstant coordinates of $\psi$.
+
+Removing constant coordinates, complementing coordinates to give $r$ label zero, and reordering coordinates preserves Hamming distance. These operations turn $\psi$ into the reconstructed label $\phi$. Hence the final check passes. The same argument applies to every exact embedding: each requires precisely these $k$ nonconstant coordinates. Our construction uses $k$, proving minimality and uniqueness. \hfill$\square$
+
+Minimality concerns unweighted binary coordinates. A path of $q$ edges needs $q$ such coordinates, although it embeds in a real line under absolute distance. The alphabet and metric are part of the representation choice.
+
+\paragraph{The recovered distance gives an optimal traversal.}
+Fix a target $t\in S$ and an accepted embedding. Define its disorder potential by
+\begin{equation}
+ \begin{aligned}
+ \Phi_t(x)&=\sum_{j=1}^k|f_j(x)-f_j(t)|\\
+ &=\|\phi(x)-\phi(t)\|_2^2=\dist(x,t).
+ \end{aligned} \label{eq:potential}
+\end{equation}
+The squared Euclidean formula holds because $|a-b|=(a-b)^2$ for bits. It gives the geometry a direct operational meaning: the squared distance is exactly the number of moves still required.
+
+\textbf{Theorem 3 (optimal descent).} At every $x\ne t$, a legal move decreasing $\Phi_t$ exists. Repeatedly choosing any such move reaches $t$ in exactly $\Phi_t(x)$ steps.
+
+\textit{Proof.} Each edge flips one bit, so the potential changes by $+1$ or $-1$. At least $\Phi_t(x)$ steps are therefore necessary. For existence, take the first neighbor $y$ on a shortest path from $x$ to $t$. Then $\dist(y,t)=\dist(x,t)-1$, and Eq.~(\ref{eq:potential}) implies $\Phi_t(y)=\Phi_t(x)-1$. This argument applies at every nonterminal state. Any decreasing choice removes one unit of potential; after exactly $\Phi_t(x)$ choices the potential is zero. Distance preservation makes the labels injective, so this state is $t$. \hfill$\square$
+
+The proof uses a shortest path to establish existence; an implementation can instead inspect neighbors and choose any decreasing move. Its inspection cost must be counted separately from its moves.
+
+For an arbitrary completed walk from $x$ to $t$, let $L$ be its length and $b$ the number of increasing steps. There are $L-b$ decreasing steps, so
+\begin{equation}
+ -\Phi_t(x)=b-(L-b),\qquad
+ L=\dist(x,t)+2b. \label{eq:walk}
+\end{equation}
+Each step away from the target must eventually be undone, costing two additional moves in total.
+
+\section{Sorting: recovering an exact disorder measure}
+A state is a permutation $\pi$ of $1,\ldots,n$; a move exchanges two neighboring entries. For each pair $a<b$, define $f_{ab}(\pi)=1$ when $b$ precedes $a$, and zero otherwise. A swap changes only the order of its two participants. Therefore any path from $\pi$ to $\sigma$ needs at least one swap for every pair ordered differently in the two states.
+
+To attain this bound, replace each entry of $\pi$ by its position in $\sigma$. Unless the resulting list is increasing, it contains an adjacent descent. Swapping that descent removes exactly one disagreement. Repeating gives
+\begin{equation}
+ \dist(\pi,\sigma)=\sum_{1\leq a<b\leq n}
+ |f_{ab}(\pi)-f_{ab}(\sigma)|. \label{eq:sort}
+\end{equation}
+For the increasing target, this is the inversion count. Each pair can be exchanged while adjacent, without changing any other pair feature. The pair coordinates are therefore nonconstant and distinct. Theorem~2 therefore recovers their partitions and proves the minimum binary dimension $\binom n2$.
+
+For three items, the six-cycle has labels $000,100,110,111,011,001$ in cyclic order, using pairs $(1,2),(1,3),(2,3)$. Comparing distances to $123$ and $213$ recovers the first bit. Opposite edges reveal the same pair partition; six edges therefore yield three coordinates. Missing labels $010$ and $101$ describe cyclic pair orders and are excluded by transitivity.
+
+The reverse permutation has $\binom n2$ inversions, giving an exact worst-case requirement of $n(n-1)/2=\Theta(n^2)$ adjacent swaps. This is a bound in the adjacent-swap model. The usual permutohedron has affine dimension $n-1$; its Euclidean distance need not count these moves. Comparisons instead refine sets of possible orderings, so a comparison bound requires that different state model.
+
+\section{Dijkstra as geometric exploration}
+\subsection{Constructing the geometry from the input}
+Let $H=(V,A,w)$ be a directed graph with $n$ vertices, $m$ arcs, source $s$, and nonnegative arc lengths $w_{uv}$. Assume every vertex is reachable from $s$; otherwise restrict the argument to reachable vertices and charge $O(n)$ for initialization. Write $\delta(v)$ for the true shortest-path length from $s$ to $v$.
+
+The input directly specifies the polyhedron
+\begin{equation}
+ \mathcal D=\{p\in\mathbb R^n:p_s=0,\;
+ p_v-p_u\leq w_{uv}\text{ for all }uv\in A\}. \label{eq:poly}
+\end{equation}
+A point $p$ assigns heights to vertices; an arc bounds the permitted height increase. Along any $s$--$v$ path, these inequalities telescope to $p_v\leq$ path length. Hence $p_v\leq\delta(v)$. Conversely, shortest-path distances satisfy $\delta(v)\leq\delta(u)+w_{uv}$, so $\delta\in\mathcal D$. Therefore $\delta$ is the coordinatewise greatest point of $\mathcal D$. The geometry is constructed from $m$ input inequalities; its distinguished point is the unknown answer.
+
+Define distance balls $B(r)=\{v:\delta(v)\leq r\}$. Dijkstra discovers their vertices in nondecreasing distance order. For directed graphs this distance is asymmetric, but the balls and inequalities remain well-defined. Equal distances can be processed in any order, including when zero-length arcs occur.
+
+\subsection{An ODE for the expanding frontier}
+Let $r(\tau)$ be the current frontier radius. For each discovered, unsettled vertex with finite label, define its residual arrival time $\rho_v=d(v)-r$. Between events, labels remain fixed and the dynamics are
+\begin{equation}
+ \dot r=1,\qquad \dot\rho_v=-1. \label{eq:frontierode}
+\end{equation}
+Initialize $r=0$, $d(s)=0$, and other labels to infinity, so the source is an immediate event. Stop when all vertices are settled. Otherwise, after processing an event, the next waiting time is
+\begin{equation}
+ \Delta\tau=\min_{v\notin U:\,d(v)<\infty}\rho_v. \label{eq:wait}
+\end{equation}
+Advance the ODE by this amount and settle a vertex $u$ whose residual becomes zero. Since $d(u)=r$, scanning an arc $uv$ to an unsettled vertex applies the reset
+\begin{equation}
+ \rho_v^+=\min\{\rho_v^-,w_{uv}\},\qquad
+ d(v)^+=r+\rho_v^+. \label{eq:reset}
+\end{equation}
+Residuals remain nonnegative: flow stops at the first zero, and resets take minima of nonnegative values. An undiscovered vertex is assigned $\rho_v^-=\infty$ in this reset. Remove $u$ from the active residuals; settled vertices are never reset. A zero residual triggers another event immediately. Ties may be resolved in any fixed order, so zero-length arcs cause no ambiguity or infinite event sequence: each event settles a new vertex.
+
+\textbf{Proposition 4 (exact event simulation).} These flow and reset equations generate the same settlements and labels as Dijkstra with the same tie rule.
+
+\textit{Proof.} At every event, minimizing $\rho_v=d(v)-r$ is equivalent to minimizing $d(v)$, since $r$ is common to all active vertices. Flow advances $r$ to that minimum without changing any label. At its arrival, Eq.~(\ref{eq:reset}) becomes
+\[
+ d(v)^+=\min\{d(v)^-,r+w_{uv}\}
+       =\min\{d(v)^-,d(u)+w_{uv}\},
+\]
+which is exactly Dijkstra's relaxation. Initialization agrees, so induction over events proves equivalence. \hfill$\square$
+
+For example, take arcs $s\to a$ of length 2, $s\to b$ of length 5, and $a\to b$ of length 1. The source event creates residuals $(2,5)$. After two units of flow, $a$ arrives and $b$ has residual 3. Relaxing $a\to b$ resets that residual to 1, so $b$ arrives at radius 3 rather than 5. The ODE describes travel; the reset discovers the shorter route.
+
+\subsection{Why the next frontier event is correct}
+Maintain a settled set $U$ and tentative labels $d(v)$, initially $U=\varnothing$, $d(s)=0$, and all other labels infinite. Repeatedly select an unsettled vertex $u$ minimizing $d(u)$, settle it, and scan its outgoing arcs to unsettled vertices, applying
+\begin{equation}
+ d(v)\leftarrow\min\{d(v),d(u)+w_{uv}\}. \label{eq:relax}
+\end{equation}
+Finite labels are lengths of discovered paths, so $d(v)\geq\delta(v)$. Geometrically, they are upper bounds on arrival times, while points of $\mathcal D$ give lower bounds.
+
+\textbf{Theorem 5 (frontier correctness).} Each selected vertex $u$ satisfies $d(u)=\delta(u)$. Consequently, every vertex settles once and the algorithm returns all shortest-path distances.
+
+\textit{Proof.} The first selected vertex is $s$, whose label is exact. Inductively assume all vertices in $U$ have exact labels and their outgoing arcs have been scanned. Consider a shortest path from $s$ to the next selected $u$, and let $y$ be its first vertex outside $U$, with predecessor $x\in U$. A prefix of a shortest path is shortest; otherwise replacing it would shorten the whole path. Scanning $xy$ therefore gave
+\begin{equation}
+ d(y)\leq d(x)+w_{xy}=\delta(x)+w_{xy}=\delta(y).
+\end{equation}
+Together with $d(y)\geq\delta(y)$, this gives equality. Since $u$ minimizes the tentative labels and all remaining path lengths are nonnegative,
+\begin{equation}
+ \delta(u)\leq d(u)\leq d(y)=\delta(y)\leq\delta(u).
+\end{equation}
+All terms are equal, proving the induction step. Reachability ensures a finite next event until all vertices settle. \hfill$\square$
+
+Thus the frontier never finalizes a vertex beyond an undiscovered nearer vertex. This is the geometric invariant that permits permanent progress. The algorithm uses discovered labels, not prior knowledge of $\delta$ or its balls.
+
+\subsection{Deriving the computational bound}
+The potential $\Psi=n-|U|$ decreases by exactly one at each settlement. Theorem~5 proves that no settlement needs to be reversed, giving exactly $n$ vertex events. Each outgoing arc is scanned when its tail settles, giving exactly $m$ scans and at most $m$ successful label decreases.
+
+For an indexed binary heap with one entry per unsettled vertex, the queue is a complete binary tree of height $\lfloor\log_2 q\rfloor$ when it has $q$ entries. Decreasing a key moves it upward by at most this height; extracting the minimum restores the tree order by a downward path of the same maximum length. With $q\leq n$, each costs $O(\log n)$. Initialization takes $O(n)$, so
+\begin{equation}
+ \begin{aligned}
+ T(n,m)&=O(n+m)+n\,O(\log n)+m\,O(\log n)\\
+ &=O((n+m)\log n),\qquad n\geq2. \label{eq:dijkstra}
+ \end{aligned}
+\end{equation}
+The ODE need not be stepped through numerically. Store absolute arrival labels $d(v)$ in the heap and update only the common radius $r$ at an event. The apparent simultaneous decrease of every residual therefore costs $O(1)$ beyond event scheduling, rather than a scan of all vertices.
+
+This derives the bound from two geometries: the distance frontier bounds the number of events, and the heap's tree bounds their implementation cost. Other queues change the second part. For example, standard amortized Fibonacci-heap bounds give $O(m+n\log n)$ \cite{shun}. The distance geometry itself is unchanged. Multiplying all arc lengths by $\lambda>0$ multiplies the final radius and ODE duration by $\lambda$, but preserves event order and count. Thus physical flow time and computational work are distinct quantities; the event simulation supplies their precise connection.
+
+\subsection{How geometry can suggest another traversal}
+For a fixed destination $t$, suppose an efficiently available function $a:V\to\mathbb R$ satisfies $a(t)=0$ and
+\begin{equation}
+ a(u)-a(v)\leq w_{uv}\quad(uv\in A).
+\end{equation}
+Telescoping makes $a(u)$ a lower bound on remaining path length. The reweighted lengths $w'_{uv}=w_{uv}+a(v)-a(u)$ are nonnegative. Every $s$--$t$ path changes length by the same amount, $-a(s)$, so shortest paths are preserved. Dijkstra in this transformed geometry orders vertices by $d(v)+a(v)$, the consistent-heuristic form of A*. A useful lower bound can direct exploration toward $t$; its evaluation cost and any reduction in explored events must still be analyzed. This supplies a concrete route from a geometric certificate to a different search rule.
+
+\section{Construction cost and computational time}
+The binary extraction theorem is conditional on an exact representation existing. A triangle, for example, fails the equal-distance test. Dijkstra's polyhedron shows why the framework need not force every problem into that binary form: inequalities and frontier events can supply the certificate instead.
+
+Explicit binary reconstruction costs $O(N(N+M)+NM+N^2k)$: all breadth-first searches cost $O(N(N+M))$, edge partitions and their deduplication cost $O(NM)$ using a binary trie, and pairwise verification costs $O(N^2k)$. Here $N,M$ refer to the \emph{state graph}, which may be exponentially larger than the input. Sorting therefore uses the directly proved pair features rather than enumerating $n!$ states. In Dijkstra, the constraints are generated directly from the $m$ input arcs. A useful extraction must account for this construction cost.
+
+Continuous descent also needs a computational interpretation. In the binary coordinates, $V(z)=\tfrac12\|z-\phi(t)\|_2^2$ has flow $\dot z=\phi(t)-z$, hence $V(z(\tau))=e^{-2\tau}V(z(0))$. Legal correcting moves instead give $V_j=V_0-j/2$. Fractional motion can change many coordinates at once; a legal operation obeys its specified restrictions. The connection between these clocks must be proved for each computational model.
+
+\section{Conclusion}
+The framework begins with computation and asks which geometry exposes its progress. A local potential inequality gives a lower bound; attainable decreases give an optimal traversal. For partial cubes, the legal moves determine a unique minimum binary geometry, and sorting recovers inversion distance as an exact work certificate.
+
+Dijkstra illustrates the broader case. Its input inequalities define distance geometry, its hybrid ODE generates arrival events, the frontier proof certifies irreversible progress, and exact event simulation with a priority queue yields the runtime bound. Thus the general method is to extract geometry, prove the progress certificate, and translate that progress into charged operations. The value of the geometry lies in making those three steps explicit, and in revealing which alternative traversals are worth pursuing.
+
+The principal limitation is the scope of automatic extraction. The procedure recovers a geometry only within the established partial-cube setting. For Dijkstra, the geometry and dynamics are specified directly and reproduce the classical analysis. We therefore do not yet have a general procedure for discovering useful geometries across problem classes. The next step is to establish a result with a new algorithmic consequence: an extraction theorem beyond partial cubes, sufficient conditions for a compact representation without enumerating an exponentially large state graph, or a geometric invariant yielding a sharper bound or a better traversal. The central challenge is thus to show what the framework can discover beyond existing analyses, rather than to change the form of its geometric representation.
+
+\begin{thebibliography}{9}
+\bibitem{landers} J. R. Landers, Sorting as gradient flow on the permutohedron, arXiv:2504.16706v2 (2026).
+\bibitem{eppstein} D. Eppstein, Recognizing partial cubes in quadratic time, J. Graph Algorithms Appl. \textbf{15}, 269--293 (2011), doi:10.7155/jgaa.00226.
+\bibitem{shun} J. Shun, Algorithm Engineering, MIT 6.506, Lecture 1 (2024), pp.~43--44, https://jshun.csail.mit.edu/6506-s24/lectures/lecture1.pdf.
+\end{thebibliography}
+\end{document}
